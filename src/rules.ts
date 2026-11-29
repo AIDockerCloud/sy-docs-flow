@@ -36,6 +36,7 @@ export abstract class MatchRule {
             protyleTitle: setting.protyleTitle,
             readonly: setting.protyleReadonly,
             depth: setting.depth,
+            sort: setting.sort,
             dynamicLoading: {
                 enabled: setting.dynamicLoadingEnabled,
                 capacity: setting.dynamicLoadingCapacity,
@@ -138,6 +139,7 @@ const normalizeDepth = (depth: any): number => {
 
 /**
  * 按先序深度优先收集文档树中的文档 ID.
+ * 排序由工具栏的「排序」按钮在展示层完成, 这里保持内核原序.
  * @param maxDepth 向下遍历的层数; 0 仅根文档, 1 含直接子文档, Infinity 遍历全部层级
  */
 const collectDocIdsByDepth = async (rootId: DocumentId, maxDepth: number): Promise<DocumentId[]> => {

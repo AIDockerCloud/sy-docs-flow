@@ -87,6 +87,9 @@ interface Window {
     };
 }
 
+/** 文档流排序规则: 默认 / 同层标题升序 / 同层标题降序 / 全局标题升序 / 全局标题降序 */
+type TSortRule = "default" | "treeAsc" | "treeDesc" | "flatAsc" | "flatDesc";
+
 type TRuleType = "ChildDocument" 
     | "SQL" 
     | "IdList" 
@@ -105,6 +108,8 @@ interface IConfig {
     readonly: boolean;
     /** NestedDocument 规则向下遍历的层数: 0 仅根文档, 1 含直接子文档 */
     depth: number;
+    /** 文档流排序规则 */
+    sort: TSortRule;
     dynamicLoading: {
         enabled: boolean;
         capacity: number;

@@ -20,6 +20,9 @@ export const setting = {
     // NestedDocument 规则默认向下遍历的层数
     depth: 2 as number,
 
+    // 文档流默认不排序, 由工具栏「排序」按钮切换
+    sort: "default" as TSortRule,
+
     dynamicLoadingEnabled: false as boolean,
     dynamicLoadingCapacity: 15 as number,
     dynamicLoadingShift: 10 as number,

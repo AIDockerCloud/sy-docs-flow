@@ -38,6 +38,7 @@ export default class DocsFlowPlugin extends Plugin {
     declare i18n: typeof i18n;
 
     async onload() {
+        console.info("[sy-docs-flow] loaded v0.14.1-sort1 (同层按标题排序)");
         if (isMobile) {
             this.tabHub = new FullScreen(this);
         } else {

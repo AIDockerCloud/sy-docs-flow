@@ -4,6 +4,7 @@
     import { Dialog, showMessage } from "siyuan";
     import { i18n, confirmDialog, isMobile } from "@/utils";
     import { type MatchRule } from "@/rules";
+    import { SORT_LABELS, SORT_OPTIONS, lastSortInfo } from "@/sort";
 
     import DefaultSetting from "../config/default-setting.svelte";
     import { svelteDialog } from "@/libs/dialog";
@@ -18,6 +19,7 @@
     export let dispatch: (key: string, detail: any) => void;
     export let reInit: () => void;
     export let updateLoadIdList: () => void;
+    export let reapplySort: (sort: TSortRule) => void;
 
     const ruleHash: string = rule.hash;
 
@@ -33,6 +35,40 @@
             config: config,
         });
     }
+
+    /** 排序面板: 不用弹出菜单, 直接在工具栏下展开, 结果写在面板里 */
+    let showSortPanel = false;
+    let sortStatus = "";
+    const toggleSortPanel = () => {
+        showSortPanel = !showSortPanel;
+        if (showSortPanel) {
+            pinToolbar = true;
+            showToolbar = true;
+            sortStatus = `当前: ${SORT_LABELS[(config.sort ?? "default") as TSortRule]}`;
+            console.info("[sy-docs-flow] 排序面板打开", sortStatus);
+        }
+    };
+
+    const onSortClick = async (option: TSortRule) => {
+        const before = (listDocumentIds ?? []).slice(0, 3);
+        sortStatus = "处理中...";
+        try {
+            if (typeof reapplySort !== "function") {
+                throw new Error("reapplySort 未传入");
+            }
+            await reapplySort(option);
+            onConfigChanged();
+            const after = (listDocumentIds ?? []).slice(0, 3);
+            sortStatus = `${SORT_LABELS[option]} · ${listDocumentIds.length} 篇 · ${lastSortInfo}`;
+            console.info("[sy-docs-flow] 排序已应用", option, "总数", listDocumentIds.length,
+                "前3(旧)", before, "前3(新)", after);
+            showMessage(`排序: ${SORT_LABELS[option]}`, 3000);
+        } catch (e) {
+            sortStatus = `失败: ${e?.message ?? e}`;
+            console.error("[sy-docs-flow] 排序按钮执行失败", e);
+            showMessage(`排序失败: ${e?.message ?? e}`, 5000);
+        }
+    };
 
     function onRenameThis() {
         dispatch("renameThis", { ruleHash });
@@ -306,6 +342,30 @@
                 <use xlink:href="#iconScrollVert"></use>
             </svg>
 
+            <div class="sort-wrap">
+                <button
+                    class="b3-button hide-if-very-narrow"
+                    title="文档流排序"
+                    on:click={toggleSortPanel}
+                >
+                    排序
+                </button>
+                {#if showSortPanel}
+                    <div class="sort-panel">
+                        {#each SORT_OPTIONS as option}
+                            <button
+                                class="b3-button sort-option"
+                                class:sort-option--active={option === (config.sort ?? "default")}
+                                on:click={() => onSortClick(option)}
+                            >
+                                {SORT_LABELS[option]}
+                            </button>
+                        {/each}
+                        <div class="sort-status">{sortStatus}</div>
+                    </div>
+                {/if}
+            </div>
+
             <svg
                 class="svg-button ariaLabel hide-if-very-narrow"
                 aria-label={i18n.button.edit}
@@ -454,6 +514,42 @@
                 width: 100%;
             }
         }
+    }
+
+    .sort-wrap {
+        position: relative;
+    }
+
+    .sort-panel {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 170px;
+        padding: 6px;
+        border-radius: 6px;
+        background-color: var(--b3-theme-surface);
+        box-shadow: 0 4px 12px var(--b3-theme-primary-light);
+    }
+
+    .sort-panel .sort-option {
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .sort-panel .sort-option--active {
+        background-color: var(--b3-theme-primary-light);
+    }
+
+    .sort-panel .sort-status {
+        padding: 4px 2px 0;
+        font-size: 12px;
+        color: var(--b3-theme-on-surface);
+        border-top: 1px solid var(--b3-border-color);
+        word-break: break-all;
     }
 
     .docs-flow__toolbar svg.svg-button {

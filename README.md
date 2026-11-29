@@ -60,6 +60,8 @@ After enabling the plugin, click the icon in the top bar and select the desired 
     N=1 behaves like "Child document"; a large N behaves like "Offspring document".
     The depth can also be changed later in "More Config".
 
+> The toolbar has a "Sort" button with five options: default / same-level title ascending / descending / global title ascending / descending. Switching only reorders the current list without re-fetching documents; the selected rule is reapplied after reload.
+
 ## Open a document flow via block menu
 
 1. Clicking on a menu of an SQL embedd block, open the SQL query in the document flow.
