@@ -90,6 +90,13 @@ export default class DocsFlowPlugin extends Plugin {
                     this.tabHub.open(RuleFactory("OffspringDocument", rootID));
                 }
             });
+            detail.menu.addItem({
+                icon: "iconFlow",
+                label: `${i18n.name}-${i18n.rules.nestedDocument}`,
+                click: () => {
+                    this.openNestedDocumentRule(rootID);
+                }
+            });
 
             if (detail.data.refCount === 0) {
                 return;
@@ -178,6 +185,29 @@ export default class DocsFlowPlugin extends Plugin {
         this.tabHub.open(rule);
     }
 
+    /** 打开"自定义层级文档树"规则: 先询问向下遍历的层数 */
+    openNestedDocumentRule(docId?: DocumentId) {
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = "999";
+        input.className = "b3-text-field fn__block";
+        input.value = `${setting.depth}`;
+        confirmDialog(this.i18n.rules.nestedDocument, input, (ele: HTMLElement) => {
+            const val = (ele.querySelector("input") as HTMLInputElement).value;
+            const depth = Math.floor(Number(val));
+            if (!Number.isFinite(depth) || depth < 0 || depth > 999) {
+                showMessage(this.i18n.msg.invalidDepth, 3000, 'error');
+                return;
+            }
+            let rule = RuleFactory("NestedDocument", docId);
+            if (!rule) return;
+            rule.config.depth = depth;
+            rule.refreshHash();
+            this.tabHub.open(rule);
+        }, undefined, "350px");
+    }
+
     eventCustomIds(event: CustomEvent<CustomEventDetail<BlockId[]>>) {
         console.groupCollapsed("DocsFlowPlugin Eventbus");
         console.log("CustomEvent[IdList] detail:");
@@ -214,6 +244,12 @@ export default class DocsFlowPlugin extends Plugin {
             label: this.i18n.rules.offspringDocument,
             click: () => {
                 this.tabHub.open(RuleFactory("OffspringDocument"));
+            }
+        });
+        menu.addItem({
+            label: this.i18n.rules.nestedDocument,
+            click: () => {
+                this.openNestedDocumentRule();
             }
         });
         menu.addItem({

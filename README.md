@@ -54,6 +54,12 @@ After enabling the plugin, click the icon in the top bar and select the desired 
 
     Add all the offspring documents under a specific document tree.
 
+3. Nested document by depth
+
+    Enter a depth N (0-999) and add the current document plus its first N levels of descendants.
+    N=1 behaves like "Child document"; a large N behaves like "Offspring document".
+    The depth can also be changed later in "More Config".
+
 ## Open a document flow via block menu
 
 1. Clicking on a menu of an SQL embedd block, open the SQL query in the document flow.
@@ -63,6 +69,7 @@ After enabling the plugin, click the icon in the top bar and select the desired 
     - The backlinks of the document
     - The child document
     - The offspring document
+    - The nested document by depth
 
 ## Inside the document stream
 

@@ -75,7 +75,25 @@
                     config.dynamicLoading.shift =
                         changedConfig["dynamicLoadingShift"];
                 }
+                let depthChanged = false;
+                if (changedConfig?.["depth"] !== undefined) {
+                    const depth = Math.floor(Number(changedConfig["depth"]));
+                    if (
+                        Number.isFinite(depth) &&
+                        depth >= 0 &&
+                        depth <= 999 &&
+                        depth !== config.depth
+                    ) {
+                        config.depth = depth;
+                        rule.refreshHash();
+                        depthChanged = true;
+                    }
+                }
                 onConfigChanged();
+                // 深度决定拉哪些文档, 改完必须重新 fetch
+                if (depthChanged) {
+                    reInit();
+                }
             },
         });
         const ele: HTMLElement = dialog.element.querySelector("#SettingPanel");
@@ -90,6 +108,7 @@
                     protyleBreadcrumb: config.breadcrumb,
                     protyleTitle: config.protyleTitle,
                     protyleReadonly: config.readonly,
+                    depth: config.depth,
                     dynamicLoadingEnabled: config.dynamicLoading.enabled,
                     dynamicLoadingCapacity: config.dynamicLoading.capacity,
                     dynamicLoadingShift: config.dynamicLoading.shift,

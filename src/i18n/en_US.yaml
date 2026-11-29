@@ -9,6 +9,7 @@ rules:
     js: "JS Query"
     customID: "Custom ID"
     offspringDocument: "Offspring document"
+    nestedDocument: "Nested document by depth"
     dailynote: "Daily Notes"
 button:
     reload: "Reload"
@@ -24,6 +25,7 @@ msg:
     alterSaved: "Alter saved rules"
     alterDone: "Alter done!"
     saveDone: "Save done!"
+    invalidDepth: "Depth must be an integer between 0 and 999"
 defaultSetting:
     descriptioin: "Note: This setting will serve as the default configuration for each document flow."
     descriptioinSpecific: "Note: The settings will only take effect in the current document flow."
@@ -39,6 +41,9 @@ defaultSetting:
     protyleReadonly:
         title: "Read-only Mode"
         text: "The body of the document is read-only."
+    depth:
+        title: "Traversal depth"
+        text: "How many levels the nested document rule descends. 1 means direct children only, 0 means the root document only."
     dynamicLoading:
         title: "Dynamic Loading"
         text: "Dynamically load documents within the document stream as you scroll up or down. It can save memory resources when dealing with a large number of documents."
@@ -55,6 +60,7 @@ editRuleVal:
     DocBacklinks: "Please enter a block ID"
     DocBackmentions: "Please enter a block ID"
     OffspringDocument: "Please enter a block ID"
+    NestedDocument: "Please enter a block ID"
     BlockBacklinks: "Please enter a block ID"
     DailyNote: "Please enter a notebook ID"
 selectNotebook: "Select a notebook"

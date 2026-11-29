@@ -17,6 +17,9 @@ export const setting = {
     protyleTitle: true as boolean,
     protyleReadonly: false as boolean,
 
+    // NestedDocument 规则默认向下遍历的层数
+    depth: 2 as number,
+
     dynamicLoadingEnabled: false as boolean,
     dynamicLoadingCapacity: 15 as number,
     dynamicLoadingShift: 10 as number,

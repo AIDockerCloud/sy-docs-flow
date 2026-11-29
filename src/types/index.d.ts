@@ -93,6 +93,7 @@ type TRuleType = "ChildDocument"
     | "DocBacklinks"  //反链面板中看到的，一个文档中所有反链
     | "DocBackmentions" 
     | "OffspringDocument" 
+    | "NestedDocument"   //自定义层级的文档树
     | "BlockBacklinks"  //一个块对应的所有反链
     | "DailyNote"
     | "JS";
@@ -102,6 +103,8 @@ interface IConfig {
     protyleTitle: boolean;
     breadcrumb: boolean;
     readonly: boolean;
+    /** NestedDocument 规则向下遍历的层数: 0 仅根文档, 1 含直接子文档 */
+    depth: number;
     dynamicLoading: {
         enabled: boolean;
         capacity: number;
