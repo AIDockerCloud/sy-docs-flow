@@ -18,7 +18,6 @@
 
     export let dispatch: (key: string, detail: any) => void;
     export let reInit: () => void;
-    export let updateLoadIdList: () => void;
     export let reapplyOrder: (order: FlowOrder) => Promise<SortStatus>;
 
     const ruleHash: string = rule.hash;

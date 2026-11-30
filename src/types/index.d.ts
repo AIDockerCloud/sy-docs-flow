@@ -190,3 +190,9 @@ interface ISettingItem {
     };
 }
 
+/** 构建期由 yaml-i18n 插件生成, 单独跑 tsc 时目录尚不存在 */
+declare module "@/../dev/i18n/zh_CN.json" {
+    const zh_CN: any;
+    export default zh_CN;
+}
+

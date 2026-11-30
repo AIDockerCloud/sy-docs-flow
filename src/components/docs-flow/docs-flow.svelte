@@ -231,7 +231,6 @@
         bind:rule
         bind:config
         bind:listDocumentIds
-        {updateLoadIdList}
         {dispatch}
         {reInit}
         {reapplyOrder}
