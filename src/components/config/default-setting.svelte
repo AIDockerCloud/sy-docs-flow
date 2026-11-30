@@ -86,12 +86,11 @@
         ];
         if (showOffspringDepth) {
             DefaultSettingItems.unshift({
-                type: "select",
+                type: "number",
                 title: I18N.offspringDepth.title,
                 text: I18N.offspringDepth.text,
                 key: "offspringDepth",
                 value: SettingItemsValue.offspringDepth,
-                options: I18N.offspringDepth.options,
             });
         }
     });

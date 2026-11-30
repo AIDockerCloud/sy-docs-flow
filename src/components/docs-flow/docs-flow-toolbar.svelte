@@ -135,12 +135,19 @@
                 }
                 let depthChanged = false;
                 if (changedConfig?.["offspringDepth"] !== undefined) {
-                    const depth = Math.floor(Number(changedConfig["offspringDepth"]));
-                    const normalized = depth === -1 ? -1 : Math.max(0, Math.min(depth, 999));
-                    if (Number.isFinite(normalized) && normalized !== config.depth) {
-                        config.depth = normalized;
-                        rule.refreshHash();
-                        depthChanged = true;
+                    const raw = changedConfig["offspringDepth"];
+                    const depth = Number(raw);
+                    // 校验: 必须是整数, 且为 -1(不限) 或 0-999; 非法值拒绝并提示
+                    const valid = raw !== "" && raw !== null && Number.isInteger(depth) &&
+                        (depth === -1 || (depth >= 0 && depth <= 999));
+                    if (valid) {
+                        if (depth !== config.depth) {
+                            config.depth = depth;
+                            rule.refreshHash();
+                            depthChanged = true;
+                        }
+                    } else {
+                        showMessage(i18n.msg.invalidDepth, 4000, "error");
                     }
                 }
                 onConfigChanged();
@@ -159,7 +166,7 @@
                 descriptioin: i18n.defaultSetting.descriptioinSpecific,
                 showOffspringDepth: rule.type === "OffspringDocument",
                 settingValue: {
-                    offspringDepth: `${config.depth ?? -1}`,
+                    offspringDepth: config.depth ?? -1,
                     protyleScroll: config.scroll,
                     protyleBreadcrumb: config.breadcrumb,
                     protyleTitle: config.protyleTitle,

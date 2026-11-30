@@ -54,7 +54,7 @@ After enabling the plugin, click the icon in the top bar and select the desired 
 
     Add all the offspring documents under a specific document tree. The rule input takes a plain document ID only.
 
-    Traversal depth is a separate setting in the toolbar's "More Config" menu: Unlimited (whole tree, default) / root only / first N levels (1-100). `0` means root only; `N` means the root plus its first N levels. Changing it re-fetches the flow automatically, and the depth is preserved in saved rules and shared links. The legacy `<id>:<N>` input is still recognized and migrated to a plain ID plus a depth setting, but is no longer recommended.
+    Traversal depth is a separate number field in the toolbar's "More Config" menu: `-1` means unlimited (whole tree, default), `0` means root only, and `N` means the root plus its first N levels (max 999). It must be an integer; invalid values are rejected with a message. Changing it re-fetches the flow automatically, and the depth is preserved in saved rules and shared links. The legacy `<id>:<N>` input is still recognized and migrated to a plain ID plus a depth setting, but is no longer recommended.
 
 > The toolbar "Sort" button offers three criteria (fetch order / title across all docs / title among siblings) and two directions (ascending / descending), sharing one state with the "Reverse" button. Switching only reorders the current list without re-running the fetch rule; title sorting queries document info additionally. The choice is stored in the rule config and reapplied on reload.
 >
