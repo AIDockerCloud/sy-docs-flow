@@ -87,8 +87,11 @@ interface Window {
     };
 }
 
-/** 文档流排序规则: 默认 / 同层标题升序 / 同层标题降序 / 全局标题升序 / 全局标题降序 */
-type TSortRule = "default" | "treeAsc" | "treeDesc" | "flatAsc" | "flatDesc";
+/** 文档流排序依据与方向 */
+type FlowOrder = {
+    by: "fetch" | "title" | "siblingTitle";
+    dir: "asc" | "desc";
+};
 
 type TRuleType = "ChildDocument" 
     | "SQL" 
@@ -96,7 +99,6 @@ type TRuleType = "ChildDocument"
     | "DocBacklinks"  //反链面板中看到的，一个文档中所有反链
     | "DocBackmentions" 
     | "OffspringDocument" 
-    | "NestedDocument"   //自定义层级的文档树
     | "BlockBacklinks"  //一个块对应的所有反链
     | "DailyNote"
     | "JS";
@@ -106,10 +108,8 @@ interface IConfig {
     protyleTitle: boolean;
     breadcrumb: boolean;
     readonly: boolean;
-    /** NestedDocument 规则向下遍历的层数: 0 仅根文档, 1 含直接子文档 */
-    depth: number;
-    /** 文档流排序规则 */
-    sort: TSortRule;
+    /** 文档流排序依据与方向, 缺省时按检索顺序 */
+    order: FlowOrder;
     dynamicLoading: {
         enabled: boolean;
         capacity: number;

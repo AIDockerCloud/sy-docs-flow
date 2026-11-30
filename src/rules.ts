@@ -35,8 +35,7 @@ export abstract class MatchRule {
             breadcrumb: setting.protyleBreadcrumb,
             protyleTitle: setting.protyleTitle,
             readonly: setting.protyleReadonly,
-            depth: setting.depth,
-            sort: setting.sort,
+            order: { by: "fetch", dir: "asc" } as FlowOrder,
             dynamicLoading: {
                 enabled: setting.dynamicLoadingEnabled,
                 capacity: setting.dynamicLoadingCapacity,
@@ -64,7 +63,6 @@ export abstract class MatchRule {
         for (let key in rule.config) {
             this.config[key] = rule.config[key];
         }
-        this.refreshHash();
     }
 
     // emptyResult(): IRuleFetchData {
@@ -95,9 +93,6 @@ export abstract class MatchRule {
 
     validateInput() { return true; } // 检查输入的 this.input 的格式是否符合要求
 
-    /** 配置参数变化后同步规则身份, 普通规则无需处理 */
-    refreshHash() {}
-
     mergeConfig(config: any) {
         console.log('Merge config:', config);
         //将 source 的配置合并到 target
@@ -116,7 +111,6 @@ export abstract class MatchRule {
             }
         }
         merge(this.config, config);
-        this.refreshHash();
     }
 }
 
@@ -130,11 +124,24 @@ const matchIDFormat = (id: string) => {
     }
 }
 
-/** 深度限制为 0-999 的整数, 非法值回落到默认深度 */
-const normalizeDepth = (depth: any): number => {
-    const value = Math.floor(Number(depth));
-    if (!Number.isFinite(value)) return setting.depth;
-    return Math.max(0, Math.min(value, 999));
+/**
+ * 解析文档树规则输入: <id> 或 <id>:<depth>.
+ * 省略深度表示不限; 深度必须是非负整数, 前导零会统一去掉.
+ */
+const parseOffspringInput = (input: any): { id: DocumentId; maxDepth: number; canonical: string } | null => {
+    if (typeof input !== "string") return null;
+    const parts = input.trim().split(":");
+    if (parts.length > 2) return null;
+    const id = parts[0];
+    if (!/^\d{14}-[a-z0-9]{7}$/.test(id)) return null;
+    if (parts.length === 1) {
+        return { id, maxDepth: Infinity, canonical: id };
+    }
+    const depthText = parts[1];
+    if (!/^\d+$/.test(depthText)) return null;
+    const depth = Number(depthText);
+    if (!Number.isSafeInteger(depth)) return null;
+    return { id, maxDepth: depth, canonical: `${id}:${depth}` };
 }
 
 /**
@@ -218,62 +225,23 @@ class OffspringDocument extends MatchRule {
         this.updateInput(docId);
     }
 
-    updateInput(docId: DocumentId) {
-        this.input = docId;
-        this.hash = `OffspringDocument@${docId}`;
+    updateInput(input: DocumentId | string) {
+        const parsed = parseOffspringInput(input);
+        this.input = parsed ? parsed.canonical : input;
+        this.hash = `OffspringDocument@${this.input}`;
     }
 
     validateInput(): boolean {
-        return matchIDFormat(this.input) !== null;
+        return parseOffspringInput(this.input) !== null;
     }
 
     async fetch() {
         this.eof = true;
-        if (!this.input) {
+        const parsed = parseOffspringInput(this.input);
+        if (!parsed) {
             return [];
         }
-        return await collectDocIdsByDepth(this.input, Infinity);
-    }
-}
-
-/** 文档树的一种: 只向下遍历指定层数 */
-class NestedDocument extends MatchRule {
-    constructor(docId?: DocumentId) {
-        super("NestedDocument");
-        this.input = null;
-        if (docId === undefined) {
-            const currentDocument = getActiveTab();
-            if (!currentDocument) {
-                return;
-            }
-            const eleTitle = currentDocument.querySelector(".protyle-title");
-            docId = eleTitle.getAttribute("data-node-id");
-        }
-        this.config.dynamicLoading.enabled = true; // 默认开启, 避免层级过深时加载过多 protyle
-        this.config.depth = normalizeDepth(this.config.depth);
-        this.updateInput(docId);
-    }
-
-    updateInput(docId: DocumentId) {
-        this.input = docId;
-        this.refreshHash();
-    }
-
-    refreshHash() {
-        this.config.depth = normalizeDepth(this.config.depth);
-        this.hash = `NestedDocument@${this.input}@D${this.config.depth}`;
-    }
-
-    validateInput(): boolean {
-        return !!this.input && matchIDFormat(this.input) !== null;
-    }
-
-    async fetch() {
-        this.eof = true;
-        if (!this.input) {
-            return [];
-        }
-        return await collectDocIdsByDepth(this.input, this.config.depth);
+        return await collectDocIdsByDepth(parsed.id, parsed.maxDepth);
     }
 }
 
@@ -627,8 +595,6 @@ export const RuleFactory = (type: TRuleType, input?: any) => {
             return new ChildDocument(input);
         case "OffspringDocument":
             return new OffspringDocument(input);
-        case "NestedDocument":
-            return new NestedDocument(input);
         case "DocBacklinks":
             return new DocBacklinks();
         case "DocBackmentions":

@@ -9,7 +9,6 @@ rules:
     js: JS查询
     customID: 自定义ID
     offspringDocument: 文档树
-    nestedDocument: 自定义层级文档树
     dailynote: 日记
 button:
     reload: 刷新
@@ -21,11 +20,25 @@ button:
     openInDocFlow: 文档流中打开
     openBackInDocFlow: 文档流-反链
     moreConfig: 更多配置
+sort:
+    title: 排序
+    byFetch: 检索顺序
+    byTitle: 全局标题
+    bySiblingTitle: 同层标题
+    asc: 升序
+    desc: 降序
+    current: 当前
+    processing: 处理中...
+    failed: 失败
+    ok: 排序完成
+    partial: 部分文档未取到信息, 已保留原位置
+    queryFailed: 查询失败, 保持原序
+    noInfo: 未取到文档信息, 保持原序
+    hint: 同层标题只保持当前结果中已有的直接父子关系, 父文档始终在子文档前
 msg:
     alterSaved: 更改已经保存的规则
     alterDone: 更改完毕!
     saveDone: 保存成功!
-    invalidDepth: 层级需为 0-999 的整数
 defaultSetting:
     descriptioin: "注: 本小节设置会作为每个文档流的默认配置"
     descriptioinSpecific: "注: 本小节设置会仅在当前文档流生效"
@@ -41,9 +54,6 @@ defaultSetting:
     protyleReadonly:
         title: 只读模式
         text: 文档正文只读
-    depth:
-        title: 遍历层级
-        text: 自定义层级文档树向下遍历的层数; 1 为仅直接子文档, 0 为仅根文档
     dynamicLoading:
         title: 动态加载
         text: 文档流内的文档随着上下滚动动态加载, 在文档数量较多时, 可以节省内存资源
@@ -59,8 +69,7 @@ editRuleVal:
     IdList: 请填写若干块 ID, 以换行符分隔
     DocBacklinks: 请填写一个块 ID
     DocBackmentions: 请填写一个块 ID
-    OffspringDocument: 请填写一个块 ID
-    NestedDocument: 请填写一个块 ID
+    OffspringDocument: "请填写文档 ID, 可加 :层数 限制遍历深度, 如 20240101120000-abcdefg:2; 省略层数表示不限, 根文档算第 0 层"
     BlockBacklinks: 请填写一个块 ID
     DailyNote: 请填写笔记本ID
 selectNotebook: 请选择笔记本

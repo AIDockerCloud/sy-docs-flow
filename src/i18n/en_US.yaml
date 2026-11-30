@@ -9,7 +9,6 @@ rules:
     js: "JS Query"
     customID: "Custom ID"
     offspringDocument: "Offspring document"
-    nestedDocument: "Nested document by depth"
     dailynote: "Daily Notes"
 button:
     reload: "Reload"
@@ -21,11 +20,25 @@ button:
     openInDocFlow: "Open in docflow"
     openBackInDocFlow: "Docflow-Backlinks"
     moreConfig: "More"
+sort:
+    title: "Sort"
+    byFetch: "Fetch order"
+    byTitle: "Title (all docs)"
+    bySiblingTitle: "Title (siblings)"
+    asc: "Ascending"
+    desc: "Descending"
+    current: "Current"
+    processing: "Processing..."
+    failed: "Failed"
+    ok: "Sorted"
+    partial: "Some documents had no info; original positions kept"
+    queryFailed: "Query failed, original order kept"
+    noInfo: "No document info found, original order kept"
+    hint: "Sibling sorting keeps only direct parent-child links present in the result; parents stay before children"
 msg:
     alterSaved: "Alter saved rules"
     alterDone: "Alter done!"
     saveDone: "Save done!"
-    invalidDepth: "Depth must be an integer between 0 and 999"
 defaultSetting:
     descriptioin: "Note: This setting will serve as the default configuration for each document flow."
     descriptioinSpecific: "Note: The settings will only take effect in the current document flow."
@@ -41,9 +54,6 @@ defaultSetting:
     protyleReadonly:
         title: "Read-only Mode"
         text: "The body of the document is read-only."
-    depth:
-        title: "Traversal depth"
-        text: "How many levels the nested document rule descends. 1 means direct children only, 0 means the root document only."
     dynamicLoading:
         title: "Dynamic Loading"
         text: "Dynamically load documents within the document stream as you scroll up or down. It can save memory resources when dealing with a large number of documents."
@@ -59,8 +69,7 @@ editRuleVal:
     IdList: "Please enter several block IDs, separated by newline characters"
     DocBacklinks: "Please enter a block ID"
     DocBackmentions: "Please enter a block ID"
-    OffspringDocument: "Please enter a block ID"
-    NestedDocument: "Please enter a block ID"
+    OffspringDocument: "Enter a document ID, optionally followed by :depth, e.g. 20240101120000-abcdefg:2. Omit depth for unlimited traversal; the root document is level 0."
     BlockBacklinks: "Please enter a block ID"
     DailyNote: "Please enter a notebook ID"
 selectNotebook: "Select a notebook"

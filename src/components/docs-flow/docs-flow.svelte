@@ -11,6 +11,7 @@
     import Protyle from "./protyle.svelte";
     import { createEventDispatcher, onMount, setContext } from "svelte";
     import { throttle, firstPara2Parent, isMobile } from "@/utils";
+    import { applySort, type SortStatus } from "@/sort";
 
     import Toolbar from "./docs-flow-toolbar.svelte";
 
@@ -27,6 +28,8 @@
     let loadLength: number = config.dynamicLoading.capacity; //每次动态加载的文档数量
     let shiftLength: number = config.dynamicLoading.shift; //每次动态加载时的偏移量
     let loadIdList: DocumentId[] = []; //当前动态加载的文档列表
+    let rawDocumentIds: DocumentId[] = []; //规则拉取到的原始顺序, 所有展示顺序都从它计算
+    const currentOrder = (): FlowOrder => config.order ?? { by: "fetch", dir: "asc" };
 
     setContext("getAllDocIds", () => {
         return listDocumentIds;
@@ -38,13 +41,22 @@
 
     const reInit = async () => {
         let ids = await rule.fetch();
-        // listDocumentIds = ids;
-        listDocumentIds = await firstPara2Parent(ids);
+        rawDocumentIds = await firstPara2Parent(ids);
+        listDocumentIds = (await applySort(rawDocumentIds, currentOrder(), navigator.language)).ids;
         if (!ids || ids.length === 0) {
             showMessage("No matching docs found.");
             return;
         }
         updateLoadIdList();
+    };
+
+    /** 工具栏更新排序依据/方向: 从原始顺序重排, 不重新拉取文档 */
+    export const reapplyOrder = async (order: FlowOrder): Promise<SortStatus> => {
+        config.order = order;
+        const result = await applySort(rawDocumentIds, order, navigator.language);
+        listDocumentIds = result.ids;
+        updateLoadIdList();
+        return result.status;
     };
 
     onMount(async () => {
@@ -222,6 +234,7 @@
         {updateLoadIdList}
         {dispatch}
         {reInit}
+        {reapplyOrder}
     />
 
     <div

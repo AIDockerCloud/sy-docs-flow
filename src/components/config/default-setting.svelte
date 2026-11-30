@@ -17,7 +17,6 @@
         protyleBreadcrumb: setting.protyleBreadcrumb,
         protyleTitle: setting.protyleTitle,
         protyleReadonly: setting.protyleReadonly,
-        depth: setting.depth,
         dynamicLoadingEnabled: setting.dynamicLoadingEnabled,
         dynamicLoadingCapacity: setting.dynamicLoadingCapacity,
         dynamicLoadingShift: setting.dynamicLoadingShift,
@@ -59,13 +58,6 @@
                 text: I18N.protyleReadonly.text,
                 key: "protyleReadonly",
                 value: SettingItemsValue.protyleReadonly,
-            },
-            {
-                type: "number",
-                title: I18N.depth.title,
-                text: I18N.depth.text,
-                key: "depth",
-                value: SettingItemsValue.depth,
             },
             {
                 type: "checkbox",

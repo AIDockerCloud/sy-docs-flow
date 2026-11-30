@@ -4,7 +4,7 @@
     import { Dialog, showMessage } from "siyuan";
     import { i18n, confirmDialog, isMobile } from "@/utils";
     import { type MatchRule } from "@/rules";
-    import { SORT_LABELS, SORT_OPTIONS, lastSortInfo } from "@/sort";
+    import { type SortStatus } from "@/sort";
 
     import DefaultSetting from "../config/default-setting.svelte";
     import { svelteDialog } from "@/libs/dialog";
@@ -19,7 +19,7 @@
     export let dispatch: (key: string, detail: any) => void;
     export let reInit: () => void;
     export let updateLoadIdList: () => void;
-    export let reapplySort: (sort: TSortRule) => void;
+    export let reapplyOrder: (order: FlowOrder) => Promise<SortStatus>;
 
     const ruleHash: string = rule.hash;
 
@@ -36,7 +36,29 @@
         });
     }
 
-    /** 排序面板: 不用弹出菜单, 直接在工具栏下展开, 结果写在面板里 */
+    const sortI18n = () => (i18n as any)?.sort ?? {};
+    const sortText = (key: string) => sortI18n()[key] ?? key;
+    const currentOrder = (): FlowOrder => config.order ?? { by: "fetch", dir: "asc" };
+    const byLabels: Record<FlowOrder["by"], string> = {
+        fetch: "byFetch",
+        title: "byTitle",
+        siblingTitle: "bySiblingTitle"
+    };
+    const sortByOptions: FlowOrder["by"][] = ["fetch", "title", "siblingTitle"];
+    const dirOptions: FlowOrder["dir"][] = ["asc", "desc"];
+    const orderLabel = (order: FlowOrder) =>
+        `${sortText(byLabels[order.by])} · ${sortText(order.dir)}`;
+
+    const statusText = (status: SortStatus) => {
+        if (status.failed) return sortText("queryFailed");
+        if (!status.applied && status.found === 0) return sortText("noInfo");
+        if (status.missing > 0) {
+            return `${sortText("partial")} (${status.found}/${status.total})`;
+        }
+        return `${sortText("ok")} (${status.total})`;
+    };
+
+    /** 排序面板: 依据与方向两个字段, 逆序按钮走同一套重排流程 */
     let showSortPanel = false;
     let sortStatus = "";
     const toggleSortPanel = () => {
@@ -44,30 +66,31 @@
         if (showSortPanel) {
             pinToolbar = true;
             showToolbar = true;
-            sortStatus = `当前: ${SORT_LABELS[(config.sort ?? "default") as TSortRule]}`;
-            console.info("[sy-docs-flow] 排序面板打开", sortStatus);
+            sortStatus = `${sortText("current")}: ${orderLabel(currentOrder())}`;
         }
     };
 
-    const onSortClick = async (option: TSortRule) => {
-        const before = (listDocumentIds ?? []).slice(0, 3);
-        sortStatus = "处理中...";
+    const onOrderChange = async (by: FlowOrder["by"], dir: FlowOrder["dir"]) => {
+        const order: FlowOrder = { by, dir };
+        sortStatus = sortText("processing");
         try {
-            if (typeof reapplySort !== "function") {
-                throw new Error("reapplySort 未传入");
+            if (typeof reapplyOrder !== "function") {
+                throw new Error("reapplyOrder is not available");
             }
-            await reapplySort(option);
+            const status = await reapplyOrder(order);
             onConfigChanged();
-            const after = (listDocumentIds ?? []).slice(0, 3);
-            sortStatus = `${SORT_LABELS[option]} · ${listDocumentIds.length} 篇 · ${lastSortInfo}`;
-            console.info("[sy-docs-flow] 排序已应用", option, "总数", listDocumentIds.length,
-                "前3(旧)", before, "前3(新)", after);
-            showMessage(`排序: ${SORT_LABELS[option]}`, 3000);
+            sortStatus = `${orderLabel(order)} · ${statusText(status)}`;
+            showMessage(`${sortText("title")}: ${orderLabel(order)}`, 3000);
         } catch (e) {
-            sortStatus = `失败: ${e?.message ?? e}`;
-            console.error("[sy-docs-flow] 排序按钮执行失败", e);
-            showMessage(`排序失败: ${e?.message ?? e}`, 5000);
+            sortStatus = `${sortText("failed")}: ${e?.message ?? e}`;
+            console.error("[sy-docs-flow] apply order failed", e);
+            showMessage(`${sortText("failed")}: ${e?.message ?? e}`, 5000);
         }
+    };
+
+    const toggleDirection = () => {
+        const order = currentOrder();
+        onOrderChange(order.by, order.dir === "asc" ? "desc" : "asc");
     };
 
     function onRenameThis() {
@@ -111,25 +134,7 @@
                     config.dynamicLoading.shift =
                         changedConfig["dynamicLoadingShift"];
                 }
-                let depthChanged = false;
-                if (changedConfig?.["depth"] !== undefined) {
-                    const depth = Math.floor(Number(changedConfig["depth"]));
-                    if (
-                        Number.isFinite(depth) &&
-                        depth >= 0 &&
-                        depth <= 999 &&
-                        depth !== config.depth
-                    ) {
-                        config.depth = depth;
-                        rule.refreshHash();
-                        depthChanged = true;
-                    }
-                }
                 onConfigChanged();
-                // 深度决定拉哪些文档, 改完必须重新 fetch
-                if (depthChanged) {
-                    reInit();
-                }
             },
         });
         const ele: HTMLElement = dialog.element.querySelector("#SettingPanel");
@@ -144,7 +149,6 @@
                     protyleBreadcrumb: config.breadcrumb,
                     protyleTitle: config.protyleTitle,
                     protyleReadonly: config.readonly,
-                    depth: config.depth,
                     dynamicLoadingEnabled: config.dynamicLoading.enabled,
                     dynamicLoadingCapacity: config.dynamicLoading.capacity,
                     dynamicLoadingShift: config.dynamicLoading.shift,
@@ -333,10 +337,7 @@
             <svg
                 class="svg-button ariaLabel hide-if-very-narrow"
                 aria-label={i18n.button.reverse}
-                on:click={() => {
-                    listDocumentIds = listDocumentIds.reverse();
-                    updateLoadIdList();
-                }}
+                on:click={toggleDirection}
                 on:keypress={() => {}}
             >
                 <use xlink:href="#iconScrollVert"></use>
@@ -345,23 +346,34 @@
             <div class="sort-wrap">
                 <button
                     class="b3-button hide-if-very-narrow"
-                    title="文档流排序"
+                    title={sortTitle()}
                     on:click={toggleSortPanel}
                 >
-                    排序
+                    {sortTitle()}
                 </button>
                 {#if showSortPanel}
                     <div class="sort-panel">
-                        {#each SORT_OPTIONS as option}
+                        {#each sortByOptions as by}
                             <button
                                 class="b3-button sort-option"
-                                class:sort-option--active={option === (config.sort ?? "default")}
-                                on:click={() => onSortClick(option)}
+                                class:sort-option--active={by === currentOrder().by}
+                                on:click={() => onOrderChange(by, currentOrder().dir)}
                             >
-                                {SORT_LABELS[option]}
+                                {sortText(byLabels[by])}
+                            </button>
+                        {/each}
+                        <div class="sort-divider" />
+                        {#each dirOptions as dir}
+                            <button
+                                class="b3-button sort-option"
+                                class:sort-option--active={dir === currentOrder().dir}
+                                on:click={() => onOrderChange(currentOrder().by, dir)}
+                            >
+                                {sortText(dir)}
                             </button>
                         {/each}
                         <div class="sort-status">{sortStatus}</div>
+                        <div class="sort-hint">{sortText("hint")}</div>
                     </div>
                 {/if}
             </div>
@@ -544,12 +556,25 @@
         background-color: var(--b3-theme-primary-light);
     }
 
-    .sort-panel .sort-status {
+    .sort-panel .sort-divider {
+        height: 1px;
+        background-color: var(--b3-border-color);
+    }
+
+    .sort-panel .sort-status,
+    .sort-panel .sort-hint {
         padding: 4px 2px 0;
         font-size: 12px;
         color: var(--b3-theme-on-surface);
-        border-top: 1px solid var(--b3-border-color);
         word-break: break-all;
+    }
+
+    .sort-panel .sort-status {
+        border-top: 1px solid var(--b3-border-color);
+    }
+
+    .sort-panel .sort-hint {
+        opacity: 0.7;
     }
 
     .docs-flow__toolbar svg.svg-button {
