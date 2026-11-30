@@ -346,10 +346,10 @@
             <div class="sort-wrap">
                 <button
                     class="b3-button hide-if-very-narrow"
-                    title={sortTitle()}
+                    title={sortText("title")}
                     on:click={toggleSortPanel}
                 >
-                    {sortTitle()}
+                    {sortText("title")}
                 </button>
                 {#if showSortPanel}
                     <div class="sort-panel">
