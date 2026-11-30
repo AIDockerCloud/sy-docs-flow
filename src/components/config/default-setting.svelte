@@ -9,6 +9,8 @@
     export let group: string = "";
     export let display: boolean = true;
     export let settingValue = {};
+    /** 文档树规则专属项: 遍历层级 */
+    export let showOffspringDepth: boolean = false;
 
     export let descriptioin = I18N.descriptioin;
 
@@ -17,6 +19,7 @@
         protyleBreadcrumb: setting.protyleBreadcrumb,
         protyleTitle: setting.protyleTitle,
         protyleReadonly: setting.protyleReadonly,
+        offspringDepth: setting.offspringDepth,
         dynamicLoadingEnabled: setting.dynamicLoadingEnabled,
         dynamicLoadingCapacity: setting.dynamicLoadingCapacity,
         dynamicLoadingShift: setting.dynamicLoadingShift,
@@ -81,6 +84,16 @@
                 value: SettingItemsValue.dynamicLoadingShift,
             },
         ];
+        if (showOffspringDepth) {
+            DefaultSettingItems.unshift({
+                type: "select",
+                title: I18N.offspringDepth.title,
+                text: I18N.offspringDepth.text,
+                key: "offspringDepth",
+                value: SettingItemsValue.offspringDepth,
+                options: I18N.offspringDepth.options,
+            });
+        }
     });
 
     const dispatch = createEventDispatcher();

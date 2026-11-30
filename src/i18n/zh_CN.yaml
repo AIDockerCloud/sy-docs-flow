@@ -54,6 +54,20 @@ defaultSetting:
     protyleReadonly:
         title: 只读模式
         text: 文档正文只读
+    offspringDepth:
+        title: 遍历层级
+        text: 仅对「文档树」规则生效。不限为整棵文档树; 0 为仅根文档; N 为根文档及其下前 N 层。修改后自动重新拉取
+        options:
+            "-1": 不限层级
+            "0": 仅根文档
+            "1": 前 1 层
+            "2": 前 2 层
+            "3": 前 3 层
+            "5": 前 5 层
+            "10": 前 10 层
+            "20": 前 20 层
+            "50": 前 50 层
+            "100": 前 100 层
     dynamicLoading:
         title: 动态加载
         text: 文档流内的文档随着上下滚动动态加载, 在文档数量较多时, 可以节省内存资源
@@ -69,7 +83,7 @@ editRuleVal:
     IdList: 请填写若干块 ID, 以换行符分隔
     DocBacklinks: 请填写一个块 ID
     DocBackmentions: 请填写一个块 ID
-    OffspringDocument: "请填写文档 ID, 可加 :层数 限制遍历深度, 如 20240101120000-abcdefg:2; 省略层数表示不限, 根文档算第 0 层"
+    OffspringDocument: 请填写一个文档块 ID; 遍历层级请在「更多配置」中设置
     BlockBacklinks: 请填写一个块 ID
     DailyNote: 请填写笔记本ID
 selectNotebook: 请选择笔记本

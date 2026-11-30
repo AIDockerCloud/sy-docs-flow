@@ -133,7 +133,21 @@
                     config.dynamicLoading.shift =
                         changedConfig["dynamicLoadingShift"];
                 }
+                let depthChanged = false;
+                if (changedConfig?.["offspringDepth"] !== undefined) {
+                    const depth = Math.floor(Number(changedConfig["offspringDepth"]));
+                    const normalized = depth === -1 ? -1 : Math.max(0, Math.min(depth, 999));
+                    if (Number.isFinite(normalized) && normalized !== config.depth) {
+                        config.depth = normalized;
+                        rule.refreshHash();
+                        depthChanged = true;
+                    }
+                }
                 onConfigChanged();
+                // 层级决定拉取哪些文档, 改完必须重新 fetch
+                if (depthChanged) {
+                    reInit();
+                }
             },
         });
         const ele: HTMLElement = dialog.element.querySelector("#SettingPanel");
@@ -143,7 +157,9 @@
             target: ele,
             props: {
                 descriptioin: i18n.defaultSetting.descriptioinSpecific,
+                showOffspringDepth: rule.type === "OffspringDocument",
                 settingValue: {
+                    offspringDepth: `${config.depth ?? -1}`,
                     protyleScroll: config.scroll,
                     protyleBreadcrumb: config.breadcrumb,
                     protyleTitle: config.protyleTitle,

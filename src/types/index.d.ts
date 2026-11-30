@@ -110,6 +110,8 @@ interface IConfig {
     readonly: boolean;
     /** 文档流排序依据与方向, 缺省时按检索顺序 */
     order: FlowOrder;
+    /** 文档树向下遍历的层数: -1 不限, 0 仅根, N 为根下前 N 层 */
+    depth: number;
     dynamicLoading: {
         enabled: boolean;
         capacity: number;

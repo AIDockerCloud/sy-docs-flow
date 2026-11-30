@@ -17,6 +17,9 @@ export const setting = {
     protyleTitle: true as boolean,
     protyleReadonly: false as boolean,
 
+    // 文档树默认遍历全部层级; -1 不限, 0 仅根文档
+    offspringDepth: -1 as number,
+
     dynamicLoadingEnabled: false as boolean,
     dynamicLoadingCapacity: 15 as number,
     dynamicLoadingShift: 10 as number,

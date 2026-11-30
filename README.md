@@ -52,12 +52,9 @@ After enabling the plugin, click the icon in the top bar and select the desired 
 
 2. Offspring document
 
-    Add all the offspring documents under a specific document tree. The rule input accepts two forms:
+    Add all the offspring documents under a specific document tree. The rule input takes a plain document ID only.
 
-    - `<id>`: the root document and all descendants (legacy behavior)
-    - `<id>:<N>`: the root document plus its first N levels of descendants, with the root counted as level 0. For example `<id>:1` shows the root and its direct children only; `<id>:0` shows the root alone
-
-    Depth is part of the rule input and can be changed via "Edit value"; it is preserved in saved rules and shared links. Omitting the suffix keeps unlimited traversal.
+    Traversal depth is a separate setting in the toolbar's "More Config" menu: Unlimited (whole tree, default) / root only / first N levels (1-100). `0` means root only; `N` means the root plus its first N levels. Changing it re-fetches the flow automatically, and the depth is preserved in saved rules and shared links. The legacy `<id>:<N>` input is still recognized and migrated to a plain ID plus a depth setting, but is no longer recommended.
 
 > The toolbar "Sort" button offers three criteria (fetch order / title across all docs / title among siblings) and two directions (ascending / descending), sharing one state with the "Reverse" button. Switching only reorders the current list without re-running the fetch rule; title sorting queries document info additionally. The choice is stored in the rule config and reapplied on reload.
 >

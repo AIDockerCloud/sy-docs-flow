@@ -36,6 +36,7 @@ export abstract class MatchRule {
             protyleTitle: setting.protyleTitle,
             readonly: setting.protyleReadonly,
             order: { by: "fetch", dir: "asc" } as FlowOrder,
+            depth: setting.offspringDepth,
             dynamicLoading: {
                 enabled: setting.dynamicLoadingEnabled,
                 capacity: setting.dynamicLoadingCapacity,
@@ -63,7 +64,11 @@ export abstract class MatchRule {
         for (let key in rule.config) {
             this.config[key] = rule.config[key];
         }
+        this.refreshHash();
     }
+
+    /** 配置变化后同步规则身份, 仅文档树规则需要 */
+    refreshHash() {}
 
     // emptyResult(): IRuleFetchData {
     //     return { ids: [], eof: true };
@@ -111,6 +116,7 @@ export abstract class MatchRule {
             }
         }
         merge(this.config, config);
+        this.refreshHash();
     }
 }
 
@@ -124,24 +130,29 @@ const matchIDFormat = (id: string) => {
     }
 }
 
+/** 层级归一: -1 不限, 0 仅根, 1-999 为根下前 N 层; 非法值回落到不限 */
+const normalizeDepth = (depth: any): number => {
+    const n = Math.floor(Number(depth));
+    if (!Number.isFinite(n)) return -1;
+    if (n === -1) return -1;
+    return Math.max(0, Math.min(n, 999));
+}
+
 /**
- * 解析文档树规则输入: <id> 或 <id>:<depth>.
- * 省略深度表示不限; 深度必须是非负整数, 前导零会统一去掉.
+ * 兼容旧输入 <id>:<depth>, 从中拆出纯 ID 与可选层级.
+ * 当前推荐用法是 ID 只填纯 ID, 层级在「更多配置」里设置.
  */
-const parseOffspringInput = (input: any): { id: DocumentId; maxDepth: number; canonical: string } | null => {
+const parseOffspringInput = (input: any): { id: string; depth?: number } | null => {
     if (typeof input !== "string") return null;
     const parts = input.trim().split(":");
     if (parts.length > 2) return null;
     const id = parts[0];
     if (!/^\d{14}-[a-z0-9]{7}$/.test(id)) return null;
-    if (parts.length === 1) {
-        return { id, maxDepth: Infinity, canonical: id };
-    }
-    const depthText = parts[1];
-    if (!/^\d+$/.test(depthText)) return null;
-    const depth = Number(depthText);
+    if (parts.length === 1) return { id };
+    if (!/^\d+$/.test(parts[1])) return null;
+    const depth = Number(parts[1]);
     if (!Number.isSafeInteger(depth)) return null;
-    return { id, maxDepth: depth, canonical: `${id}:${depth}` };
+    return { id, depth };
 }
 
 /**
@@ -226,22 +237,40 @@ class OffspringDocument extends MatchRule {
     }
 
     updateInput(input: DocumentId | string) {
+        // 兼容历史输入 <id>:<depth>: 拆出纯 ID, 层级移入 config
         const parsed = parseOffspringInput(input);
-        this.input = parsed ? parsed.canonical : input;
-        this.hash = `OffspringDocument@${this.input}`;
+        if (parsed?.depth !== undefined) {
+            this.config.depth = normalizeDepth(parsed.depth);
+        }
+        this.input = parsed ? parsed.id : input;
+        this.refreshHash();
+    }
+
+    refreshHash() {
+        // 已保存的旧规则可能仍是 <id>:<depth>, 这里幂等补全迁移
+        const parsed = parseOffspringInput(this.input);
+        if (parsed) {
+            this.input = parsed.id;
+            if (parsed.depth !== undefined && this.config.depth === setting.offspringDepth) {
+                this.config.depth = normalizeDepth(parsed.depth);
+            }
+        }
+        this.config.depth = normalizeDepth(this.config.depth);
+        const depthTag = this.config.depth === -1 ? "" : `@D${this.config.depth}`;
+        this.hash = `OffspringDocument@${this.input}${depthTag}`;
     }
 
     validateInput(): boolean {
-        return parseOffspringInput(this.input) !== null;
+        return matchIDFormat(this.input);
     }
 
     async fetch() {
         this.eof = true;
-        const parsed = parseOffspringInput(this.input);
-        if (!parsed) {
+        if (!this.input) {
             return [];
         }
-        return await collectDocIdsByDepth(parsed.id, parsed.maxDepth);
+        const maxDepth = this.config.depth === -1 ? Infinity : this.config.depth;
+        return await collectDocIdsByDepth(this.input, maxDepth);
     }
 }
 

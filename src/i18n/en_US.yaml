@@ -54,6 +54,20 @@ defaultSetting:
     protyleReadonly:
         title: "Read-only Mode"
         text: "The body of the document is read-only."
+    offspringDepth:
+        title: "Traversal Depth"
+        text: "Applies to the Offspring Document rule only. Unlimited means the whole tree; 0 means root only; N means the root plus its first N levels. Changing it re-fetches the flow."
+        options:
+            "-1": "Unlimited"
+            "0": "Root only"
+            "1": "First 1 level"
+            "2": "First 2 levels"
+            "3": "First 3 levels"
+            "5": "First 5 levels"
+            "10": "First 10 levels"
+            "20": "First 20 levels"
+            "50": "First 50 levels"
+            "100": "First 100 levels"
     dynamicLoading:
         title: "Dynamic Loading"
         text: "Dynamically load documents within the document stream as you scroll up or down. It can save memory resources when dealing with a large number of documents."
@@ -69,7 +83,7 @@ editRuleVal:
     IdList: "Please enter several block IDs, separated by newline characters"
     DocBacklinks: "Please enter a block ID"
     DocBackmentions: "Please enter a block ID"
-    OffspringDocument: "Enter a document ID, optionally followed by :depth, e.g. 20240101120000-abcdefg:2. Omit depth for unlimited traversal; the root document is level 0."
+    OffspringDocument: "Please enter a document block ID; set traversal depth in \"More Config\"."
     BlockBacklinks: "Please enter a block ID"
     DailyNote: "Please enter a notebook ID"
 selectNotebook: "Select a notebook"
